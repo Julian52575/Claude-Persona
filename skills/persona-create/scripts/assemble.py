@@ -2,7 +2,8 @@
 """Assemble a persona output style and its portable export, then check them.
 
 Usage:
-  assemble.py <name> <description> [--style-dir DIR] [--export-dir DIR] < persona-section.md
+  assemble.py <name> <description> [--style-dir DIR] [--export-dir DIR]
+              [--settings FILE | --no-activate] < persona-section.md
 
 stdin holds the "## Persona" section written by the model. The Guardrails, and
 for the export the chit-chat Conversation rules, are copied verbatim from the
@@ -12,8 +13,13 @@ Code it is toggled per conversation with /chitchat.
 Defaults (SPEC.md section 8):
   style:  ~/.claude/output-styles/<name>-persona.md
   export: ~/.claude/chitchat-persona/<name>/persona.md
+
+Unless --no-activate, it then sets "outputStyle" in the settings file (default
+~/.claude/settings.json). New sessions load the style directly; the running one
+does not know styles created after it started, so the plugin's hook injects it.
 """
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -37,12 +43,29 @@ def build_body(persona_section, with_chit_chat):
     return "\n\n".join(parts) + "\n"
 
 
+def activate(settings_path, style_name):
+    """Set outputStyle in a settings file; return an error message or None."""
+    try:
+        settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
+    except (OSError, json.JSONDecodeError) as err:
+        return f"could not read {settings_path}: {err}"
+    if not isinstance(settings, dict):
+        return f"{settings_path} does not hold a JSON object"
+    settings["outputStyle"] = style_name
+    settings_path.parent.mkdir(parents=True, exist_ok=True)
+    settings_path.write_text(json.dumps(settings, indent=2) + "\n")
+    return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("name")
     p.add_argument("description")
     p.add_argument("--style-dir", type=Path, default=Path.home() / ".claude" / "output-styles")
     p.add_argument("--export-dir", type=Path)
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--settings", type=Path, default=Path.home() / ".claude" / "settings.json")
+    group.add_argument("--no-activate", action="store_true")
     args = p.parse_args()
 
     if not NAME_RE.match(args.name):
@@ -70,6 +93,11 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         print(f"wrote {path}")
+
+    if not args.no_activate:
+        error = activate(args.settings, f"{args.name}-persona")
+        # The files are written either way; the user can still pick the style by hand.
+        print(f"not activated: {error}" if error else f"activated {args.name}-persona in {args.settings}")
     return 0
 
 

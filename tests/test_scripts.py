@@ -1,4 +1,5 @@
 """Offline tests for the plugin scripts. Run: python3 -m unittest discover tests"""
+import json
 import subprocess
 import sys
 import tempfile
@@ -52,18 +53,39 @@ class AssembleTest(unittest.TestCase):
     def test_writes_style_and_export(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = run(SCRIPTS / "assemble.py", "test-knight", 'A "noble" protector.',
-                         "--style-dir", tmp, "--export-dir", Path(tmp) / "export",
+                         "--style-dir", tmp, "--export-dir", Path(tmp) / "export", "--no-activate",
                          stdin="## Persona\n\nPlay a knight.\n")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             style = (Path(tmp) / "test-knight-persona.md").read_text()
             self.assertIn("name: test-knight-persona", style)
             self.assertIn("description: \"A 'noble' protector.\"", style)
             self.assertTrue((Path(tmp) / "export" / "persona.md").exists())
+            self.assertNotIn("activated", result.stdout)
+
+    def test_activates_style_keeping_other_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Path(tmp) / "settings.json"
+            settings.write_text('{"model": "opus", "outputStyle": "Explanatory"}')
+            result = run(SCRIPTS / "assemble.py", "test-knight", "x", "--style-dir", tmp,
+                         "--export-dir", tmp, "--settings", settings, stdin="Play a knight.")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(settings.read_text()),
+                             {"model": "opus", "outputStyle": "test-knight-persona"})
+
+    def test_unreadable_settings_are_left_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Path(tmp) / "settings.json"
+            settings.write_text("{not json")
+            result = run(SCRIPTS / "assemble.py", "test-knight", "x", "--style-dir", tmp,
+                         "--export-dir", tmp, "--settings", settings, stdin="Play a knight.")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("not activated", result.stdout)
+            self.assertEqual(settings.read_text(), "{not json")
 
     def test_rejects_bad_name(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = run(SCRIPTS / "assemble.py", "Bad Name", "x", "--style-dir", tmp,
-                         "--export-dir", tmp, stdin="Play x.")
+                         "--export-dir", tmp, "--settings", Path(tmp) / "s.json", stdin="Play x.")
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 

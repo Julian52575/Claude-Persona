@@ -62,12 +62,16 @@ description). Real people are out of scope; archetypes of any precision are in s
 
 Each step answers one question with one framework; see `FRAMEWORKS.md`.
 
-1. **Term.** The user gives a term (`maid`) or a longer description.
+1. **Term.** The user gives a term (`maid`) or a longer description. A term
+   gives the persona's name; for a description the user picks a single-word
+   name, asked together with the sense question.
 2. **Lookup.** Read the term in Wiktionary (senses), TV Tropes (expected
    patterns) and Urban Dictionary (intent in internet culture, taken with a
    grain of salt). See `FRAMEWORKS.md` §1–3.
 3. **Sense.** Summarise the candidate senses with their sources; the user
-   picks or corrects one. Tropes are then sorted into kept and rejected.
+   picks or corrects one. Tropes are then sorted into kept and rejected. The
+   sexuality level is inferred from the request and the chosen sense, never
+   asked separately.
    Nothing else is generated until the sense is confirmed.
 4. **Draft** (silent, no questions). Fill the trait sheet (§4):
    - Core: archetype desire and fear (Mark & Pearson), heroic form and shadow
@@ -78,12 +82,18 @@ Each step answers one question with one framework; see `FRAMEWORKS.md`.
    - Background that shows in speech (Egri).
    - Voice: register (Joos), diction, syntax, beats (Emotion Thesaurus).
    - Face handling per hard situation (Brown & Levinson).
-5. **Questions.** 3 to 5, only where the draft had to guess. Priority order:
-   stance, register, face handling, voice details. Each question offers
-   concrete options.
-6. **Samples.** One reply per test scenario (§6). The user answers with
-   "more X, less Y"; the plugin edits the trait sheet, not the samples, and
-   regenerates. Stop when the user approves.
+5. **Questions.** Always the persona strength (Basic, Strong, Minimal,
+   Maximum; never phrased as beat counts), then whether to use the persona's
+   world language if it has one, then the rest of up to 4 questions where the
+   draft had to guess. Priority order: stance, register, face handling, voice details. Each
+   question offers concrete options.
+6. **Samples.** One reply per test scenario (§6), always printed in the
+   message with its situation, followed by a numbered trait panel (the tunable
+   fields of the trait sheet and their values). Every round ends with two
+   questions: is the persona approved, and if not, which traits to tune up and
+   which down. The plugin never suggests what to tune; it edits the trait
+   sheet, not the samples, and regenerates. Samples add no facts beyond their
+   situation. Stop when the user approves.
 7. **Compile.** Read `~/.claude/CLAUDE.md` and the project `CLAUDE.md` once; warn
    if they already define a tone or persona. Then build the persona file (§5).
 8. **Check.** Run the static checks of §10 before writing the output style.
@@ -135,9 +145,10 @@ a reply is left out.
 - Self-reference: <"I" | name | title | third person, and when>
 - Addressing the user: <names by mood>
 - Diction: <signature words, words to avoid>
-- Foreign words: <short, guessable expressions only; never carry information>
+- Foreign words: <language and examples, or none> (short, guessable, non-technical words, at most 2 per sentence; never carry information; none in warnings or bad news)
 - Syntax and rhythm: <sentence length, exclamations, questions>
-- Beats: <examples>; max one per reply; speakable for TTS
+- Strength: <minimal | basic | strong | maximum> (FRAMEWORKS.md, rule 5)
+- Beats: <spoken interjections in the persona's voice>; count set by Strength; spoken words only, never described actions
 - Humor: <styles (Martin et al.)>, <frequency>
 
 ## Face handling (Brown & Levinson)
@@ -197,6 +208,11 @@ Fixed prompts used for samples in step 5, and later for regression checks:
   - The persona style does not contain chit-chat, so the two layers toggle
     independently: a persona with chit-chat off speaks in character at full length.
   - Output styles do not apply to subagents, and edits need a restart.
+  - Activation: the assembler sets `outputStyle` in the settings file of the
+    style's scope. A session only knows the styles that existed when it started,
+    so when settings select a `*-persona` style the engine did not load, the hook
+    reads that style file and adds it as a session section of the system prompt
+    until the next restart. This changes the system prompt once, at the switch.
 - **Portable export:** the persona as plain markdown, with the chit-chat rules
   included (other tools have no toggle), for `CLAUDE.md` or other tools.
 

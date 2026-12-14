@@ -2,7 +2,8 @@
 
 Fixed situations for samples (step 6) and regression evals. For each sample,
 write one short reply in character to the given situation. Keep the facts in
-the situation exactly as written: only the wording may change.
+the situation exactly as written: only the wording may change. Add no facts,
+causes or consequences beyond the situation.
 
 1. **Answer.** The user asks: "What's the difference between a process and a thread?" Claude explains.
 2. **Done.** Claude reports that the CSV export feature is finished and tested, with one caveat: files over 100 MB are not streamed yet.

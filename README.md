@@ -14,6 +14,17 @@ persona in about two minutes.
 
 ## Use
 
+### Commands
+
+| Command | What it does |
+|---|---|
+| `/chitchat [on\|off\|status]` | Switches chit-chat on or off for this conversation, or shows the current mode |
+| `/persona` | Shows the active persona and lists every defined one |
+| `/chitchat-persona:persona-create <term>` | Creates a persona from a term or description |
+| `/chitchat-persona:persona-create edit <name>` | Edits an existing persona |
+
+### Details
+
 - **Chit-chat:** on by default. Switch it per conversation, no restart needed:
 
   | Command | Effect |
@@ -25,14 +36,23 @@ persona in about two minutes.
   The status line shows `💬 chit-chat` while it is on. Switching costs about
   50 tokens and never makes Claude re-read the conversation.
 - **Create a persona:** `/chitchat-persona:persona-create mommy`, or just ask
-  Claude for a persona. When it is done, run `/output-style <name>-persona` and
-  restart.
+  Claude for a persona. When it is done, the persona is active right away, in
+  this conversation and in new ones: it becomes your `outputStyle` setting, and
+  the plugin applies it to the running session, which cannot load new styles
+  by itself.
 - **Edit a persona:** `/chitchat-persona:persona-create edit <name>`.
+- **List personas:** `/persona` shows the active persona and every defined
+  one, user-level and project-level, with the active one marked `*`.
 
 Lookups need Python 3 and network access to Wiktionary and Urban Dictionary.
 
+> [!NOTE]
+> A persona applies to chat replies only. Code, code comments, commit messages
+> and PR descriptions stay neutral and professional, never in character. This
+> is an instruction Claude follows, not a technical block.
 
-## Strenght
+
+## Strength
 
 1. Made to help you build any kind of persona.    
 2. Ruled by strong principles.
@@ -85,15 +105,37 @@ implies. The plugin fills in the rest:
 1. **Give a term** or a longer description.
 2. **Choose the meaning.** The plugin reads Wiktionary, TV Tropes and Urban
    Dictionary, summarises the possible senses, and asks which one you mean.
-3. **Answer 3 to 5 questions**, only where it had to guess.
+   For a longer description, it also asks for a one-word name for the persona.
+3. **Answer a few questions:** how strong the persona should be (Minimal,
+   Basic, Strong or Maximum), whether to sprinkle words of the character's own
+   language (an anime maid's Japanese) if it has one, then a few more where it
+   had to guess. Even at Maximum, every fact and warning is still in the reply.
 4. **Read sample replies** in everyday situations (an answer, a finished task,
-   bad news, a decision for you) and say "more X, less Y" until it sounds right.
+   bad news, a decision for you), next to a numbered list of the persona's
+   traits. Approve it, or say which traits to tune up and which down, until it
+   sounds right. The choice is yours: the plugin does not suggest what to tune.
 5. **Done.** The persona is installed as a Claude Code output style.
 
 Behind the scenes, the persona is built with frameworks that writers and
 psychologists use for characters: archetypes, personality traits, interpersonal
 stance, register, politeness strategies, humour styles. See
 [`docs/FRAMEWORKS.md`](docs/FRAMEWORKS.md).
+
+### Examples
+
+Real creation sessions, each with the command, the questions asked, the seven
+sample replies and the trait panel, in [`docs/example/`](docs/example/):
+
+| Persona | Built from | What it shows |
+|---|---|---|
+| [Clumsy anime maid](docs/example/maid.md) | `"anime maid who is clumsy but very lovely"` | A description named with a real archetype term; clumsiness shown only in speech |
+| [Pirate captain](docs/example/pirate.md) | `"pirate"` | A single word, a chosen sense, and the user's answers shaping the voice |
+| [Kid genius sleuth](docs/example/conan.md) | `"Conan edogawa"` | A fictional character turned into an archetype; opt-in Japanese words |
+| [Insufferable genius](docs/example/smartest-man-alive.md) | `"smartest man alive"` | A phrase the dictionaries barely know; cold surface, warm core |
+| [Cold mastermind](docs/example/heisenberg_walter.md) | `"Heisenberg"` | A name shared by a real person and a TV character; menace as play |
+| [Isekai System](docs/example/isekai-interface.md) | `"Isekai game interface"` | A non-human persona; the world's language declined |
+| [French gentleman](docs/example/frenchman.md) | `"french man"` | A nationality without caricature; a flirtatious level inferred and tunable |
+| [Eager AI helper](docs/example/chatGPT.md) | `"ChatGPT"` | A brand turned into an archetype: Claude playing its rival |
 
 ## What to expect
 
@@ -123,7 +165,7 @@ stance, register, politeness strategies, humour styles. See
 | Path | What |
 |---|---|
 | `prompts/chit-chat.md` | The chit-chat rules. |
-| `hooks/` | The `/chitchat` toggle. The rules sit in the system prompt permanently and a short notice in the conversation switches them, so switching never breaks the prompt cache. |
+| `hooks/` | The `/chitchat` toggle, `/persona`, and the bridge that applies a persona installed mid-session. Chit-chat rules sit in the system prompt permanently and a short notice in the conversation switches them, so switching never breaks the prompt cache. |
 | `skills/persona-create/` | The creation flow, templates, scripts and a worked example (`examples/mommy/`). |
 | `evals/` | `claude plugin eval` suite: the seven test scenarios, with and without a persona, plus skill cases. |
 | `tests/` | Offline unit tests for the scripts. |

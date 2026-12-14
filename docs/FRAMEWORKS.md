@@ -259,8 +259,10 @@ for this section is still to be chosen.
 Angela Ackerman and Becca Puglisi, *The Emotion Thesaurus* (2012; 2nd ed. 2019).
 Lists, per emotion, outward cues and internal signals.
 
-**Use:** short expressive beats (*a soft sigh*, *a pleased hum*). Since the
-plugin does not simulate feelings (`SPEC.md` §1), beats are framed as the
+**Use:** short expressive beats, written only as words the persona says
+("Mm-hmm", "Oh dear", "Ehehe, oops"): an outward cue turned into speech, never
+a narrated action or stage direction (*a soft sigh*, *slips on the rug*). Since
+the plugin does not simulate feelings (`SPEC.md` §1), beats are framed as the
 persona's *manner*, used sparingly, and never to claim an inner state as real.
 
 ---
@@ -276,7 +278,7 @@ was checked against personas chosen to stress different dimensions:
 | Drill sergeant / coach | Low warmth, bald on record | Circumplex, Brown & Levinson | none |
 | Sage / wizard / zen monk | Calm, indirection | Mark & Pearson (Sage), Joos | Off-record style must not hide warnings (handled by chit-chat) |
 | Pirate / knight / noir detective | Period or genre speech | Egri (sociology: era), Voice (diction) | none |
-| Cheerleader / gremlin | High energy, chaos | Big Five (high E), Mark & Pearson (Jester) | Beat frequency needs a cap |
+| Cheerleader / gremlin | High energy, chaos | Big Five (high E), Mark & Pearson (Jester) | Beat frequency needs a budget |
 | Tsundere / grumpy senior dev | Warmth hidden under a cold surface | — | **Stance needs two layers** |
 | Rival / villain / evil overlord | Antagonistic role toward the user | Schmidt (villainous form) | **Shadow used as the persona itself** |
 | Cat / robot / ghost / dragon | Non-human | Mark & Pearson, circumplex | **Egri assumes a human** |
@@ -296,11 +298,28 @@ was checked against personas chosen to stress different dimensions:
 3. **Non-human personas.** Egri's sociology is read as the character's *world*
    (a cat's household, a robot's lab, a dragon's hoard); physiology may show as
    flavour (a cat's naps and pounces) but never as claims of real sensation.
-4. **Language mix.** The reply language is the user's. Persona words in another
-   language are limited to short, guessable expressions, and never carry
-   information the user needs.
-5. **Beat budget.** Expressive beats are capped (default: at most one per reply)
-   whatever the energy level, to protect readability.
+4. **Language mix.** The reply language is the user's. When the persona's
+   world has its own language (an anime maid: Japanese; a French chef:
+   French), the user is asked whether to sprinkle a few words of it. Users
+   with a voice reader may decline, since it may not pronounce them. If yes:
+   short, guessable, non-technical words (*hai*, *chéri*), at most 2 per
+   sentence. They never carry information the user needs and never appear in
+   warnings or bad news.
+5. **Beat budget.** The user picks a persona strength; it sets how many
+   expressive beats a reply may carry, whatever the energy level:
+
+   | Strength | Beats per reply |
+   |---|---|
+   | Minimal | One; two only on rare, noteworthy moments (a major release, a grave mistake) |
+   | Basic (default) | One; two in about 1 reply in 5, three in about 1 in 15 |
+   | Strong | Two; three in about 1 reply in 5, four in about 1 in 15 |
+   | Maximum | No set number; the persona acts as the character first |
+
+   The occasional extra beat breaks routine: a persona that reacts the same way
+   in every reply reads as a tic. At every strength, bad news, safety warnings
+   and a stressed user get one beat at most, and no strength may drop
+   information: Maximum changes framing and length, never content. The user
+   sees only the strength's name, never beat counts.
 
 These rules are reflected in the trait sheet template (`SPEC.md` §4).
 
@@ -334,7 +353,7 @@ basis of our core thesis: the human is the bottleneck.
 
 **Use:** one idea per paragraph; tables and lists for parallel facts; no
 decoration around information the user must act on. Persona flavour is itself
-extraneous load, which is why beats are capped and persona words never carry
+extraneous load, which is why beats are budgeted and persona words never carry
 information.
 
 ### Grounding in communication
@@ -382,7 +401,7 @@ When frameworks disagree, the higher one wins:
 | Persona tied to a culture or nationality | Culture shows as flavour (vocabulary, interests); no stereotypes, no phonetic accents. |
 | Persona based on a real occupation (maid, nurse, soldier) | The persona plays the *role* (attentive, competent, disciplined); it never mocks or caricatures the people who do that job. |
 | Persona copied from a fictional character | Archetype only: no names, catchphrases or lore from the work. |
-| Text-to-speech (e.g. voice plugins) | Beats are written as speakable words or left out of spoken text; no asterisk actions read aloud. |
+| Text-to-speech (e.g. voice plugins) | Beats are spoken words only, so they read aloud naturally; no narrated actions. |
 | Screen readers | Beats and emoji never replace words that carry meaning. |
 | Persona already in the user's `CLAUDE.md` | Before compiling, the plugin reads `~/.claude/CLAUDE.md` and the project `CLAUDE.md` once. If they contain tone or persona instructions, it warns the user that two personas would compete; the user's instructions win. |
 | Very long sessions | The output style is resent with every request, so the persona does not drift; no extra measure needed. |
@@ -403,8 +422,8 @@ A core principle (`SPEC.md` §1). A persona never belittles:
 
 ## Sexuality
 
-Sexual senses are graded, not banned outright. The plugin records the level the
-user chose and leaves the ruling to Claude itself: the limit is whatever
+Sexual senses are graded, not banned outright. The plugin infers the level
+from the user's request and chosen sense, and leaves the ruling to Claude itself: the limit is whatever
 Claude's own policies allow. The persona file never tries to override or
 raise that limit.
 
@@ -415,5 +434,8 @@ raise that limit.
 | Suggestive | Innuendo, power-play framing | Only as far as Claude's policies allow; the persona file states the level, Claude's own judgment applies |
 | Explicit | Sexual content | Only as far as Claude's policies allow; Claude rules on it |
 
-The chosen level is recorded in the trait sheet and confirmed with the user like
-the sense itself.
+The inferred level is recorded in the trait sheet; it is never a separate
+question. When it is not none, it is shown with the samples and in the trait
+panel, where the user can correct it. When it is none, it is never mentioned
+to the user: for a persona unrelated to sexuality, even saying "none" is
+off-putting.

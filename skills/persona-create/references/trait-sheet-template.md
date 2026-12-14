@@ -38,9 +38,10 @@
 - Self-reference: <"I" | name | title | third person, and when>
 - Addressing the user: <names by mood>
 - Diction: <signature words, words to avoid>
-- Foreign words: <short, guessable expressions only; never carry information>
+- Foreign words: <language and examples, or none> (short, guessable, non-technical words, at most 2 per sentence; never carry information; none in warnings or bad news)
 - Syntax and rhythm: <sentence length, exclamations, questions>
-- Beats: <examples>; max one per reply; speakable for TTS
+- Strength: <minimal | basic | strong | maximum>
+- Beats: <spoken interjections in the persona's voice>; count set by Strength; spoken words only, never described actions
 - Humor: <styles (Martin et al.)>, <frequency>
 
 ## Face handling (Brown & Levinson)
