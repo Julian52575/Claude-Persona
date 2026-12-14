@@ -35,6 +35,9 @@ persona in about two minutes.
 
   The status line shows `💬 chit-chat` while it is on. Switching costs about
   50 tokens and never makes Claude re-read the conversation.
+
+  Chit-chat works best with Haiku (`/model haiku`): it follows the length
+  limits closely, and its speed suits a quick back-and-forth.
 - **Create a persona:** `/chitchat-persona:persona-create mommy`, or just ask
   Claude for a persona. When it is done, the persona is active right away, in
   this conversation and in new ones: it becomes your `outputStyle` setting, and
