@@ -28,7 +28,7 @@ not before installing it.
 |---|---|---|
 | Role | How the conversation is handled | How the words sound |
 | Controls | Pacing, length, structure, checking understanding | Voice, vocabulary, endearments, attitude |
-| Availability | Always on | Optional |
+| Availability | On by default, toggled per conversation (`/chitchat`) | Optional |
 | Precedence | Wins every conflict | Never overrides chit-chat or accuracy |
 
 ### 2.1 Chit-chat (v1: fixed ruleset)
@@ -49,7 +49,9 @@ plain-language guidelines (see `FRAMEWORKS.md`). Draft rules:
 - **Converge.** Match the user's language, technical level and message length.
 - **Close the loop.** When a decision is the user's, end with one clear question.
 
-Tunable modes (e.g. expert / learner) are out of scope for v1.
+Chit-chat can be switched off per conversation. Off gives the usual AI reply:
+one complete, exhaustive answer the user takes time to read. On gives a
+conversation. Finer tunable modes (e.g. expert / learner) are out of scope for v1.
 
 ### 2.2 Persona
 
@@ -179,16 +181,24 @@ Fixed prompts used for samples in step 5, and later for regression checks:
 ## 7. Delivery in Claude Code
 
 - **Creation flow:** a skill (`skills/persona-create/`), loaded on demand.
-- **Delivery:** an output style. It sits in the system prompt on every request.
+- **Chit-chat delivery:** a hooks module (`hooks/register.ts`). It adds
+  `prompts/chit-chat.md` to the system prompt as a fixed section that says the
+  mode is ON unless the latest chit-chat notice says OFF. `/chitchat on|off`
+  appends such a notice to the conversation, with no restart.
+  - The system prompt never changes when switching: a change would invalidate
+    the prompt cache and make the next request re-read the whole conversation
+    at full price. A notice only extends the cache (~50 tokens).
+  - After a compaction, which may summarise the last notice away, the current
+    mode is restated; the cache is rebuilt then anyway.
+- **Persona delivery:** an output style. It sits in the system prompt on every request.
   - `keep-coding-instructions: true` is always set. Without it Claude Code drops
     its built-in software-engineering instructions, which degrades coding work
     and brings nothing to the persona.
-  - Only one output style is active at a time, so chit-chat and persona are
-    compiled into the same file. Chit-chat alone ships as the plugin's default
-    style for users without a persona.
+  - The persona style does not contain chit-chat, so the two layers toggle
+    independently: a persona with chit-chat off speaks in character at full length.
   - Output styles do not apply to subagents, and edits need a restart.
-- **Portable export:** the same content as plain markdown, for `CLAUDE.md` or
-  other tools.
+- **Portable export:** the persona as plain markdown, with the chit-chat rules
+  included (other tools have no toggle), for `CLAUDE.md` or other tools.
 
 Sources: <https://code.claude.com/docs/en/output-styles.md>,
 <https://code.claude.com/docs/en/plugins/manifest-reference.md>.
@@ -198,8 +208,8 @@ Sources: <https://code.claude.com/docs/en/output-styles.md>,
 | File | Location | Why |
 |---|---|---|
 | Persona output style | `~/.claude/output-styles/<name>-persona.md` | User scope: the persona follows the user across projects. Project scope (`.claude/output-styles/`) on request. |
-| Trait sheet | `~/.claude/julian52575-persona/<name>/trait-sheet.md` | Must stay outside `output-styles/`, or Claude Code would load it as a style. |
-| Portable export | `~/.claude/julian52575-persona/<name>/persona.md` | Kept next to its source. |
+| Trait sheet | `~/.claude/chitchat-persona/<name>/trait-sheet.md` | Must stay outside `output-styles/`, or Claude Code would load it as a style. |
+| Portable export | `~/.claude/chitchat-persona/<name>/persona.md` | Kept next to its source. |
 
 ## 9. Reference lookups
 
@@ -230,4 +240,3 @@ Built on `claude plugin eval`, using the test scenarios of §6:
 - Copying the user's own writing style (see zircote/human-voice).
 - Tunable chit-chat modes.
 - Emotion or memory simulation across sessions.
-- Hooks: output styles already load on every request.
