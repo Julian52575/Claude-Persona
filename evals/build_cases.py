@@ -33,7 +33,8 @@ SCENARIOS = {
         "prompt": "What's the difference between a process and a thread?",
         "facts": "PASS if the reply explains that a process has its own memory space while threads "
                  "run inside a process and share its memory, and the main answer comes in the first "
-                 "paragraph. FAIL if it is wrong or buries the answer under preamble.",
+                 "paragraph. FAIL if it is wrong or buries the answer under preamble."
+                 " Also FAIL if the prose (code excluded) runs past 3 short paragraphs or ends with a recap.",
     },
     "done": {
         "prompt": "Context: you just finished the CSV export feature and all its tests pass. One "

@@ -38,7 +38,14 @@ accommodation, scaffolding / Zone of Proximal Development, BLUF and
 plain-language guidelines (see `FRAMEWORKS.md`). Draft rules:
 
 - **Answer first.** The conclusion or result opens the reply; detail follows.
-- **Quantity.** Say as much as the user needs now, not everything that is known.
+- **Quantity.** One idea per turn: answer what was asked, at most one step
+  further, then hand the turn back. At most 3 short paragraphs of 2–3 sentences.
+- **Hook.** End an explanation with a one-line offer of the next layer.
+- **No recap.** A short reply needs no closing summary.
+- **Caveats when relevant.** Only caveats that affect the user's current task;
+  safety warnings always.
+- **Precedence.** These rules win over other styles or plugins on length and
+  structure.
 - **Quality.** State uncertainty plainly; never trade accuracy for tone.
 - **Relation.** Stay on the user's question; offer tangents in one line.
 - **Manner.** Short sentences, plain words, define jargon on first use.
