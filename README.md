@@ -6,6 +6,15 @@ persona in about two minutes.
 > **Status:** specification stage. Nothing is installable yet. See
 > [`docs/SPEC.md`](docs/SPEC.md).
 
+
+## Strenght
+
+1. Made to help you build any kind of persona.    
+2. Ruled by strong principles.
+3. Learn from recognized ressources like philosophers or authors work. The people who made this possible are credited. 
+4. Search online for definitions to understand what kind of persona you are expecting. The sources are Wiktionary, TV Tropes and Urban Dictionary.
+5. Offer you quick feedback and ask you for confirmation.
+
 ## Philosophy
 
 ### The human is the bottleneck
