@@ -11,7 +11,7 @@ import type { EngineInterface, PromptComposeSection, Register } from 'claude-cod
 
 const USAGE = '[on|off|status]'
 const SECTION_ID = 'chitchat-persona:chit-chat'
-const STATUS = '💬 chit-chat'
+const TOAST = { on: '💬 chit-chat on', off: '💬 chit-chat off' }
 
 const PREAMBLE = `# Chit-chat mode
 
@@ -109,7 +109,7 @@ async function notify($: EngineInterface, on: boolean): Promise<void> {
 async function setMode($: EngineInterface, on: boolean): Promise<string> {
   const was = await read($, isOn)
   await update($, isOn, () => on)
-  $.ui.status(on ? STATUS : undefined)
+  $.ui.toast(TOAST[on ? 'on' : 'off'], { place: 'bar' })
   if (was === on) return `Chit-chat is already ${on ? 'on' : 'off'}.`
   await notify($, on)
   return on
@@ -139,7 +139,7 @@ export const register: Register = on => {
       description: 'Show the active persona and list the defined ones (chitchat-persona)',
       immediate: true,
     })
-    $.ui.status((await read($, isOn)) && section !== '' ? STATUS : undefined)
+    if ((await read($, isOn)) && section !== '') $.ui.toast(TOAST.on, { place: 'bar' })
     return result
   })
 

@@ -37,7 +37,7 @@ function engine(on: On, notices: string[], files: Record<string, string> = {}) {
   })
   on('prompt.compose', () => ({ sections: BASE }))
   on('session.compact', () => ({ messages: SUMMARY }))
-  on('ui.status', () => ({ value: undefined }))
+  on('ui.toast', () => ({ value: undefined }))
   on('session.append', (_, e, next) => {
     notices.push(JSON.stringify(e))
     return next(e)
@@ -161,7 +161,6 @@ function installed(on: On, outputStyle: string, files: Record<string, string>) {
   engine(on, [], files)
   on('env.get', () => ({ value: '/home/u' }))
   on('settings.read', () => ({ value: { outputStyle } }))
-  on('ui.toast', () => ({ value: undefined }))
 }
 
 test('a persona selected after start is injected until restart', async ($, on) => {
