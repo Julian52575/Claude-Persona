@@ -43,6 +43,10 @@ class CheckPersonaTest(unittest.TestCase):
         text = (EXAMPLE / "mommy-persona.md").read_text().replace("tone only", "mostly tone")
         self.assertIn("fixed guardrails present verbatim", self.failing(text))
 
+    def test_phonemes_fail(self):
+        text = (EXAMPLE / "mommy-persona.md").read_text().replace("There we go", "Mm-hmm, there we go")
+        self.assertTrue(any(l.startswith("no phonemes") for l in self.failing(text)))
+
     def test_over_budget_fails(self):
         text = (EXAMPLE / "mommy-persona.md").read_text().replace(
             "## Persona\n", "## Persona\n" + "- Be nice.\n" * 300)

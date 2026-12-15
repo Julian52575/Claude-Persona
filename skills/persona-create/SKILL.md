@@ -39,6 +39,8 @@ defines every framework, rule and edge case used here.
   trait behaviours are written as the persona's own words, never as narrated
   actions or stage directions ("a flustered little laugh", "slips on the rug").
   A clumsy trait shows as speech: "Ah, wait, wrong file! Sorry, sorry!".
+- **No phonemes.** Beats and samples use real words, never vocal sounds such
+  as "mm-hmm", "hmph", "ugh" or "tsk": text-to-speech voices mangle them.
 - Never copy definition text from any source into the user's files.
 
 ## Edit mode

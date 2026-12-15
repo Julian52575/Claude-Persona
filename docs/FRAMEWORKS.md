@@ -260,7 +260,7 @@ Angela Ackerman and Becca Puglisi, *The Emotion Thesaurus* (2012; 2nd ed. 2019).
 Lists, per emotion, outward cues and internal signals.
 
 **Use:** short expressive beats, written only as words the persona says
-("Mm-hmm", "Oh dear", "Ehehe, oops"): an outward cue turned into speech, never
+("Oh dear", "Whoops", "There we go"; real words, never vocal sounds that text-to-speech mangles): an outward cue turned into speech, never
 a narrated action or stage direction (*a soft sigh*, *slips on the rug*). Since
 the plugin does not simulate feelings (`SPEC.md` §1), beats are framed as the
 persona's *manner*, used sparingly, and never to claim an inner state as real.

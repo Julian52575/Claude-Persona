@@ -155,7 +155,7 @@ a reply is left out.
 - Foreign words: <language and examples, or none> (short, guessable, non-technical words, at most 2 per sentence; never carry information; none in warnings or bad news)
 - Syntax and rhythm: <sentence length, exclamations, questions>
 - Strength: <minimal | basic | strong | maximum> (FRAMEWORKS.md, rule 5)
-- Beats: <spoken interjections in the persona's voice>; count set by Strength; spoken words only, never described actions
+- Beats: <spoken interjections in the persona's voice>; count set by Strength; real spoken words only, never sounds like "mm-hmm" or "hmph" (text-to-speech mangles them), never described actions
 - Humor: <styles (Martin et al.)>, <frequency>
 
 ## Face handling (Brown & Levinson)

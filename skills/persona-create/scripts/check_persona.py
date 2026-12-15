@@ -15,6 +15,13 @@ GUARDRAILS = Path(__file__).resolve().parent.parent / "references" / "guardrails
 PERSONA_TOKEN_BUDGET = 600
 # Rough estimate for English prose; good enough for a budget check.
 CHARS_PER_TOKEN = 4
+# Vocal sounds that text-to-speech voices mangle; personas use real words only.
+PHONEME = re.compile(
+    r"\b(?:m{2,}(?:-?hm+)?|hm+|hmph|ugh+|tsk|uh(?:-huh|-oh)?|um+|erm|"
+    r"a{2,}h+|ah{2,}|o{2,}h+|oh{2,}|e?he(?:he)+|ha(?:ha)+|pf+t?|sh{2,}|psst|"
+    r"[wp]hew|gr{2,}|a+rgh+)\b",
+    re.I,
+)
 
 
 def normalize(text):
@@ -54,6 +61,9 @@ def check(text, export):
                     normalize(GUARDRAILS.read_text()) in normalize(body)))
 
     persona = section(body, "Persona") or ""
+    sounds = sorted({m.group(0).lower() for m in PHONEME.finditer(persona)})
+    results.append((f"no phonemes in persona ({', '.join(sounds) or 'none'})", not sounds))
+
     tokens = len(persona) // CHARS_PER_TOKEN
     results.append((f"persona section ~{tokens} tokens (budget {PERSONA_TOKEN_BUDGET})",
                     tokens <= PERSONA_TOKEN_BUDGET))
