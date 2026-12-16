@@ -101,7 +101,20 @@ test('a compaction restates the mode; a precompute does not', async ($, on) => {
 test('an unknown argument shows usage', async ($, on) => {
   engine(on, [])
   await start($)
-  expect(JSON.stringify(await chitchat($, 'loud'))).toContain('Usage: /chitchat')
+  const text = JSON.stringify(await chitchat($, 'loud'))
+  expect(text).toContain('Unknown command: loud')
+  expect(text).toContain('/chitchat on')
+})
+
+test('/chitchat help shows usage with the current mode', async ($, on) => {
+  engine(on, [])
+  await start($)
+  for (const args of ['', 'help']) {
+    const text = JSON.stringify(await chitchat($, args))
+    expect(text).toContain('Chit-chat is on')
+    expect(text).toContain('/chitchat off')
+  }
+  expect(JSON.stringify(await chitchat($, 'status'))).not.toContain('Usage:')
 })
 
 function persona($: Engine, args = '') {

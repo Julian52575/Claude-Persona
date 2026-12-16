@@ -1,6 +1,6 @@
 {
   "name": "chitchat-persona",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Chit-chat mode you toggle mid-conversation with /chitchat, and a persona builder that installs personas as output styles.",
   "author": {
     "name": "Julian52575"

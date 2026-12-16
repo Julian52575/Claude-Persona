@@ -18,7 +18,9 @@ persona in about two minutes.
 
 | Command | What it does |
 |---|---|
-| `/chitchat [on\|off\|status]` | Switches chit-chat on or off for this conversation, or shows the current mode |
+| `/chitchat [help]` | Shows usage and the current mode |
+| `/chitchat on\|off` | Switches chit-chat on or off for this conversation |
+| `/chitchat status` | Shows the current mode |
 | `/persona [help]` | Shows usage, the active persona and every defined one |
 | `/persona create <term>` | Creates a persona from a term or description |
 | `/persona create edit <name>` | Edits an existing persona |
@@ -35,7 +37,7 @@ A subcommand typed without its argument prints its usage.
   |---|---|
   | `/chitchat off` | Usual AI replies: one complete, exhaustive answer to take time over |
   | `/chitchat on` | A conversation: short replies, answer first, one question at a time |
-  | `/chitchat` | Show the current mode |
+  | `/chitchat` | Show the current mode and usage |
 
   The status line shows `💬 chit-chat` while it is on. Switching costs about
   50 tokens and never makes Claude re-read the conversation.

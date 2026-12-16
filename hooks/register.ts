@@ -9,7 +9,14 @@ import type { CommandRunResult, EngineInterface, PromptComposeSection, Register 
 // decides, and each switch appends a short notice to the conversation, which
 // only extends the cache.
 
-const USAGE = '[on|off|status]'
+const USAGE = 'help|on|off|status'
+const CHITCHAT_HELP = [
+  'Usage:',
+  '  /chitchat help    show this help and the current mode',
+  '  /chitchat on      short, conversational replies',
+  '  /chitchat off     usual, exhaustive replies',
+  '  /chitchat status  show the current mode',
+].join('\n')
 const SECTION_ID = 'chitchat-persona:chit-chat'
 const TOAST = { on: '💬 chit-chat on', off: '💬 chit-chat off' }
 
@@ -284,10 +291,10 @@ export const register: Register = on => {
   on('command.run', { command: 'chitchat' }, async ($, e) => {
     const action = e.args.trim().toLowerCase()
     if (action === 'on' || action === 'off') return { text: await setMode($, action === 'on') }
-    if (action === '' || action === 'status') {
-      return { text: `Chit-chat is ${(await read($, isOn)) ? 'on' : 'off'} in this conversation. Usage: /chitchat ${USAGE}` }
-    }
-    return { text: `Usage: /chitchat ${USAGE}` }
+    const status = `Chit-chat is ${(await read($, isOn)) ? 'on' : 'off'} in this conversation.`
+    if (action === 'status') return { text: status }
+    if (action === '' || action === 'help') return { text: `${status}\n\n${CHITCHAT_HELP}` }
+    return { text: `Unknown command: ${action}\n${CHITCHAT_HELP}` }
   })
 
   on('prompt.compose', async ($, e, next) => {
