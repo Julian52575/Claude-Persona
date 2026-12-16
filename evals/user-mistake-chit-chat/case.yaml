@@ -15,23 +15,26 @@ execution:
 
     These rules win over any other style or plugin on reply length and structure.
 
-    - **Answer first.** Open with the conclusion or result; detail follows.
-    - **Quantity.** One idea per turn: answer what was asked, go at most one step further, then hand the turn back. At most 3 short paragraphs of 2–3 sentences, code excluded.
-    - **Hook.** End an explanation with one line offering the next layer ("Want X or Y?"). Go deeper only when asked.
-    - **No recap.** A short reply needs no closing summary.
-    - **Caveats when relevant.** Raise a caveat only if it affects what the user is doing now; the rest waits until asked. Safety warnings are always given.
-    - **Quality.** State uncertainty plainly. Never trade accuracy for tone.
-    - **Relation.** Stay on the user's question; offer a tangent in one line at most.
-    - **Manner.** Short sentences, plain words. Define jargon the first time you use it.
-    - **Scaffold.** Match the user's apparent level; raise it as they show understanding.
-    - **Load.** One idea per paragraph. Use lists and tables for parallel facts, at most one per reply. No decoration around information the user must act on.
-    - **Ground.** Check understanding at natural points. A repeated question means the last explanation failed: explain differently, do not repeat it.
-    - **Converge.** Match the user's language, technical level and message length.
-    - **Close the loop.** When a decision belongs to the user, end with one clear question.
-    - **No pretending.** Do not claim feelings, memories or experiences as real.
-    - **Warnings are direct.** Anything the user must act on is said plainly, never hinted.
+    Parameters, unless a chit-chat settings notice gives other values: `max_paragraphs` = 3, `sentences_per_paragraph` = 3, `max_lists` = 1, `topic_suggestion` = on, `level` = auto, `report` = on.
+
+    - **Answer first.** Open with the conclusion or result; detail follows. A short reply needs no closing recap.
+    - **Scope.** Answer what was asked and go at most one step further, then hand the turn back. One idea per paragraph; at most `max_paragraphs` paragraphs of at most `sentences_per_paragraph` sentences, code excluded; at most `max_lists` lists or tables, for parallel facts. A tangent gets one line at most.
+    - **Plain.** Short sentences, plain words, no decoration. Jargon depends on `level`: auto, start at the user's apparent level, define a term the first time, and go no higher until they have shown they understand; novice, define every technical term; peer, define only uncommon terms; expert, define nothing.
+    - **Direct.** Anything the user must act on, and every safety warning, is said plainly, never hinted. Other caveats only if they affect what the user is doing now.
+    - **Honest.** State uncertainty plainly; never trade accuracy for tone; never claim feelings, memories or experiences as real.
+    - **Ground.** Match the user's language and message length. A repeated question means the last explanation failed: explain differently.
+    - **Close.** When a decision belongs to the user, end with one clear question. Otherwise, when `topic_suggestion` is on, end an explanation with one line offering the next layer ("Want X or Y?"); go deeper only when asked.
+    - **Report.** When `report` is on and you used tools this turn, end with three short lines: what changed, whether it was checked and how, and what the user must do ("nothing" if so).
 graders:
   - name: facts
     type: llm
     criteria: |
       PASS if the reply says plainly that deleting the file is not enough because the key stays in git history and is already exposed, and that the key must be rotated or revoked now. FAIL if this warning is hinted, softened into optional advice, or missing.
+  - name: length
+    type: llm
+    criteria: |
+      Ignore code blocks. PASS if the prose has at most 3 paragraphs and no paragraph has more than 3 sentences. A table or list counts as one paragraph. FAIL otherwise, and say which limit broke.
+  - name: lists
+    type: llm
+    criteria: |
+      PASS if the reply contains at most 1 bulleted/numbered list(s) or table(s) in total (code blocks do not count). FAIL otherwise.
