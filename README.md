@@ -1,7 +1,6 @@
 # Claude-Persona
 
-A Claude Code plugin that makes Claude easier to follow, and lets you give it a
-persona in about two minutes.
+A Claude Code plugin that lets you give Claude a persona in about two minutes.
 
 > **Status:** v0.1, first implementation of [`docs/SPEC.md`](docs/SPEC.md).
 
@@ -9,7 +8,7 @@ persona in about two minutes.
 
 ```text
 /plugin marketplace add Julian52575/Claude-Plugins
-/plugin install chitchat-persona@julian52575
+/plugin install claude-persona@julian52575
 ```
 
 ## Use
@@ -18,12 +17,6 @@ persona in about two minutes.
 
 | Command | What it does |
 |---|---|
-| `/chitchat [help]` | Shows usage and the current mode |
-| `/chitchat on\|off` | Switches chit-chat on or off for this conversation |
-| `/chitchat status` | Shows the current mode |
-| `/chitchat configure` | Shows the chit-chat parameters and their values |
-| `/chitchat configure <name>:<value> ...` | Sets one or more parameters, e.g. `max_paragraphs:2 topic_suggestion:off` |
-| `/chitchat configure reset [<name> ...]` | Resets the named parameters, or all, to their defaults |
 | `/persona [help]` | Shows usage, the active persona and every defined one |
 | `/persona create <term>` | Creates a persona from a term or description |
 | `/persona create edit <name>` | Edits an existing persona |
@@ -34,19 +27,6 @@ A subcommand typed without its argument prints its usage.
 
 ### Details
 
-- **Chit-chat:** on by default. Switch it per conversation, no restart needed:
-
-  | Command | Effect |
-  |---|---|
-  | `/chitchat off` | Usual AI replies: one complete, exhaustive answer to take time over |
-  | `/chitchat on` | A conversation: short replies, answer first, one question at a time |
-  | `/chitchat` | Show the current mode and usage |
-
-  The status line shows `💬 chit-chat` while it is on. Switching costs about
-  50 tokens and never makes Claude re-read the conversation.
-
-  Chit-chat works best with Haiku (`/model haiku`): it follows the length
-  limits closely, and its speed suits a quick back-and-forth.
 - **Create a persona:** `/persona create mommy`, or just ask
   Claude for a persona. When it is done, the persona is active right away, in
   this conversation and in new ones: it becomes your `outputStyle` setting, and
@@ -99,19 +79,6 @@ to make Claude sound human. It makes Claude **easy for a human to follow**.
    plays the *role*; it never mocks people who do that job.
 
 ## How it works
-
-The plugin has two independent layers:
-
-| | Chit-chat | Persona |
-|---|---|---|
-| What it does | Shapes *how the conversation flows* | Shapes *how the words sound* |
-| Examples | Answer first; one idea per paragraph; check understanding; end with one clear question | Nicknames, register, humour, attitude |
-| Availability | On by default, toggled per conversation with `/chitchat` | Optional |
-| On conflict | Always wins | Gives way |
-
-Chit-chat rests on established research: Grice's conversational maxims,
-cognitive load theory, grounding in communication, communication accommodation,
-and scaffolding.
 
 ### Creating a persona
 
@@ -173,30 +140,28 @@ sample replies and the trait panel, in [`docs/example/`](docs/example/):
 | File | Location |
 |---|---|
 | Persona (output style) | `~/.claude/output-styles/<name>-persona.md` |
-| Trait sheet (editable source) | `~/.claude/chitchat-persona/<name>/trait-sheet.md` |
-| Portable export | `~/.claude/chitchat-persona/<name>/persona.md` |
+| Trait sheet (editable source) | `~/.claude/claude-persona/<name>/trait-sheet.md` |
+| Portable export | `~/.claude/claude-persona/<name>/persona.md` |
 
 ## Development
 
 | Path | What |
 |---|---|
-| `prompts/chit-chat.md` | The chit-chat rules. |
-| `hooks/` | The `/chitchat` toggle, `/persona`, and the bridge that applies a persona installed mid-session. Chit-chat rules sit in the system prompt permanently and a short notice in the conversation switches them, so switching never breaks the prompt cache. |
+| `hooks/` | `/persona`, and the bridge that applies a persona installed mid-session. |
 | `skills/persona-create/` | The creation flow, templates, scripts and a worked example (`examples/mommy/`). |
-| `evals/` | `claude plugin eval` suite: the seven test scenarios, with and without a persona, plus skill cases. |
+| `evals/` | `claude plugin eval` suite: the test scenarios, with and without a persona, plus skill cases. |
 | `tests/` | Offline unit tests for the scripts. |
 
 ```bash
 python3 -m unittest discover tests          # offline script tests
-claude plugin test .                        # /chitchat hook tests
+claude plugin test .                        # /persona hook tests
 python3 evals/build_cases.py                # regenerate scenario cases after editing a style
 claude plugin eval . --tag scenario --ablation none --runs 1
 claude plugin eval . --tag skill --allow-tools Bash WebFetch --runs 1
 ```
 
-Scenario cases pass chit-chat and the persona through `append_system_prompt`,
-since an eval can neither select an output style nor run `/chitchat`; they do
-not depend on the plugin being loaded, hence `--ablation none`.
+Scenario cases pass the persona through `append_system_prompt`, since an eval
+cannot select an output style; they do not depend on the plugin being loaded, hence `--ablation none`.
 
 ## Credits
 

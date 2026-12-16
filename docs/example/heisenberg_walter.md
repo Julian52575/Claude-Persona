@@ -4,7 +4,7 @@ A cold, clipped, exacting mastermind who is always on your side underneath,
 built from a name that belongs to both a real physicist and a TV character.
 
 ```text
-/chitchat-persona:persona-create "Heisenberg"
+/claude-persona:persona-create "Heisenberg"
 ```
 
 What the creation flow did:

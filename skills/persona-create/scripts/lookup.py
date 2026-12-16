@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
-USER_AGENT = "chitchat-persona/0.1 (+https://github.com/Julian52575/Claude-Persona)"
+USER_AGENT = "claude-persona/0.1 (+https://github.com/Julian52575/Claude-Persona)"
 TIMEOUT = 20
 
 WIKTIONARY_API = "https://en.wiktionary.org/w/api.php"

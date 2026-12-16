@@ -30,11 +30,6 @@ class CheckPersonaTest(unittest.TestCase):
     def failing(self, text):
         return {label for label, ok in check_persona.check(text, export=False) if not ok}
 
-    def test_export_without_chit_chat_fails(self):
-        text = (EXAMPLE / "mommy-persona.md").read_text().split("---\n", 2)[2]
-        failing = {label for label, ok in check_persona.check(text, export=True) if not ok}
-        self.assertIn("'## Conversation' section present", failing)
-
     def test_missing_keep_coding_instructions_fails(self):
         text = (EXAMPLE / "mommy-persona.md").read_text().replace("keep-coding-instructions: true\n", "")
         self.assertIn("keep-coding-instructions: true", self.failing(text))
@@ -109,13 +104,9 @@ class AssembleTest(unittest.TestCase):
         _, body = check_persona.split_frontmatter((EXAMPLE / "mommy-persona.md").read_text())
         persona = "## Persona" + check_persona.section(body, "Persona")
         import assemble
-        self.assertEqual(assemble.build_body(persona, with_chit_chat=False), body.lstrip("\n"))
+        self.assertEqual(assemble.build_body(persona), body.lstrip("\n"))
         export = (EXAMPLE / "persona.md").read_text()
-        self.assertEqual(assemble.build_body(persona, with_chit_chat=True), export)
-
-    def test_chit_chat_only_in_export(self):
-        self.assertNotIn("## Conversation", (EXAMPLE / "mommy-persona.md").read_text())
-        self.assertIn("## Conversation", (EXAMPLE / "persona.md").read_text())
+        self.assertEqual(assemble.build_body(persona), export)
 
 
 class LookupParsingTest(unittest.TestCase):

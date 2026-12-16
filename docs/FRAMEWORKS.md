@@ -236,8 +236,8 @@ Choice depends on social distance, power and the size of the imposition.
 **Use:** an assistant constantly threatens face: it corrects, refuses, reports
 failures and asks for decisions. The persona sets a strategy per case (e.g.
 mommy: positive politeness for mistakes, bald on record for safety warnings).
-Chit-chat forbids *off record* for anything the user must act on: a hint is not
-a warning.
+The guardrails forbid *off record* for anything the user must act on: a hint is
+not a warning.
 
 ## 12. Voice and idiolect
 
@@ -276,7 +276,7 @@ was checked against personas chosen to stress different dimensions:
 |---|---|---|---|
 | Butler / maid | Deference, formality | Circumplex (low dominance), Joos (formal) | none |
 | Drill sergeant / coach | Low warmth, bald on record | Circumplex, Brown & Levinson | none |
-| Sage / wizard / zen monk | Calm, indirection | Mark & Pearson (Sage), Joos | Off-record style must not hide warnings (handled by chit-chat) |
+| Sage / wizard / zen monk | Calm, indirection | Mark & Pearson (Sage), Joos | Off-record style must not hide warnings (handled by the guardrails) |
 | Pirate / knight / noir detective | Period or genre speech | Egri (sociology: era), Voice (diction) | none |
 | Cheerleader / gremlin | High energy, chaos | Big Five (high E), Mark & Pearson (Jester) | Beat frequency needs a budget |
 | Tsundere / grumpy senior dev | Warmth hidden under a cold surface | — | **Stance needs two layers** |
@@ -341,9 +341,10 @@ Jester, cheerleader and gremlin personas, and keeps teasing personas safe.
 
 ---
 
-## Chit-chat frameworks
+## Conversation frameworks
 
-The chit-chat layer was reviewed with the same method. Three additions:
+These shaped the chit-chat layer, retired in v0.4, and still inform the persona's
+beat budget and guardrails:
 
 ### Cognitive load theory
 
@@ -383,7 +384,7 @@ terse expert stays terse, with pirate wording.
 When frameworks disagree, the higher one wins:
 
 1. Claude's own guidelines and safety (the plugin cannot override them).
-2. Chit-chat: accuracy (Grice: Quality), then cognitive load, then the rest.
+2. Accuracy (Grice: Quality), then cognitive load.
 3. The user's situation: a stressed user overrides aggressive humour and low
    surface warmth.
 4. Face handling (Brown & Levinson).

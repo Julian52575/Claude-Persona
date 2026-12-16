@@ -5,7 +5,7 @@ not copy characters, so it builds the archetype instead: a sharp young
 detective genius, with no names, catchphrases or story details from the work.
 
 ```text
-/chitchat-persona:persona-create "Conan edogawa"
+/claude-persona:persona-create "Conan edogawa"
 ```
 
 What the creation flow did:

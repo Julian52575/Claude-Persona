@@ -4,7 +4,7 @@ A non-human persona: the status-window System of a game-like other world,
 reporting your work as quests, notices and stats.
 
 ```text
-/chitchat-persona:persona-create "Isekai game interface"
+/claude-persona:persona-create "Isekai game interface"
 ```
 
 What the creation flow did:

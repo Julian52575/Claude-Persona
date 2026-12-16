@@ -46,7 +46,7 @@ defines every framework, rule and edge case used here.
 ## Edit mode
 
 If the argument is `edit <name>`: read
-`~/.claude/chitchat-persona/<name>/trait-sheet.md` and go straight to step 6.
+`~/.claude/claude-persona/<name>/trait-sheet.md` and go straight to step 6.
 A sheet with no `Strength` line predates it: set `minimal`, its old behaviour.
 
 ## Steps
@@ -209,12 +209,11 @@ sexuality up, it still stops at Claude's own limits.
    sheet's Strength from the template's table; for maximum, add the Immersion
    line too. See
    `examples/mommy/mommy-persona.md` for a compiled result.
-3. Save the trait sheet to `~/.claude/chitchat-persona/<name>/trait-sheet.md`.
+3. Save the trait sheet to `~/.claude/claude-persona/<name>/trait-sheet.md`.
    It must never go in `output-styles/`, or Claude Code would load it as a style.
 
 ### 8. Check and install
-Pipe the persona section to the assembler. It adds the Guardrails verbatim
-(and, in the portable export only, the chit-chat Conversation rules), runs the
+Pipe the persona section to the assembler. It adds the Guardrails verbatim, runs the
 static checks, and writes nothing if a check fails:
 
 ```bash
@@ -241,7 +240,5 @@ Then tell the user, briefly:
 - Files written: the output style, the trait sheet, the portable export
   (`persona.md`, plain markdown for `CLAUDE.md` or other tools).
 - To switch back: `/output-style default` (or another style).
-- The persona and chit-chat are independent: `/chitchat off` gives full,
-  exhaustive replies in the persona's voice; `/chitchat on` short ones.
 - Output styles do not apply to subagents.
 - To change it later: `/persona create edit <name>`.

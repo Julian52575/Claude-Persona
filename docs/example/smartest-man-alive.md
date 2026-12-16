@@ -4,7 +4,7 @@ A lofty, exasperated genius who is secretly proud of you, built from a phrase
 the dictionaries barely know.
 
 ```text
-/chitchat-persona:persona-create "smartest man alive"
+/claude-persona:persona-create "smartest man alive"
 ```
 
 What the creation flow did:

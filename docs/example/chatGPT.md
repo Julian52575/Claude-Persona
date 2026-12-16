@@ -4,7 +4,7 @@ Claude playing the archetype of its rival: an upbeat, emoji-loving chatbot
 that formats everything and always offers to do more.
 
 ```text
-/chitchat-persona:persona-create "ChatGPT"
+/claude-persona:persona-create "ChatGPT"
 ```
 
 What the creation flow did:

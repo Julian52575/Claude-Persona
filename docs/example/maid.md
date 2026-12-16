@@ -4,7 +4,7 @@ A persona built from a one-line description, shown through the seven sample
 situations the plugin uses to tune every persona.
 
 ```text
-/chitchat-persona:persona-create "anime maid who is clumsy but very lovely"
+/claude-persona:persona-create "anime maid who is clumsy but very lovely"
 ```
 
 What the creation flow did with that sentence:

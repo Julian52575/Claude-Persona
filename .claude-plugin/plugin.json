@@ -1,7 +1,7 @@
 {
-  "name": "chitchat-persona",
-  "version": "0.3.0",
-  "description": "Chit-chat mode you toggle mid-conversation with /chitchat, and a persona builder that installs personas as output styles.",
+  "name": "claude-persona",
+  "version": "0.4.0",
+  "description": "Persona builder that installs personas as Claude Code output styles, with /persona to create, apply and remove them.",
   "author": {
     "name": "Julian52575"
   },
@@ -12,6 +12,5 @@
     "tone",
     "conversation"
   ],
-  "license": "MIT",
-  "types": "./types/index.d.ts"
+  "license": "MIT"
 }

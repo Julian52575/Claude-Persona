@@ -4,7 +4,7 @@ A theatrical pirate captain who treats you as co-captain, shown through the
 seven sample situations the plugin uses to tune every persona.
 
 ```text
-/chitchat-persona:persona-create "pirate"
+/claude-persona:persona-create "pirate"
 ```
 
 A single word was enough: the plugin looked the term up and asked which sense

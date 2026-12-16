@@ -4,8 +4,6 @@ description: <one line: the persona in a few words>
 keep-coding-instructions: true
 ---
 
-<!-- No Conversation rules here: chit-chat is toggled per conversation with /chitchat. The assembler adds them to the portable export only. -->
-
 ## Persona
 
 <!-- Imperative instructions only, no prose description of the character. One example phrase per behaviour at most. Fields that do not change output are left out. Budget: ~600 tokens for this section. -->

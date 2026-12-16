@@ -5,14 +5,13 @@ Usage:
   assemble.py <name> <description> [--style-dir DIR] [--export-dir DIR]
               [--settings FILE | --no-activate] < persona-section.md
 
-stdin holds the "## Persona" section written by the model. The Guardrails, and
-for the export the chit-chat Conversation rules, are copied verbatim from the
-plugin, so they never drift. The output style leaves chit-chat out: in Claude
-Code it is toggled per conversation with /chitchat.
+stdin holds the "## Persona" section written by the model. The Guardrails are
+copied verbatim from the plugin, so they never drift. The export is the same
+body without frontmatter, for use outside Claude Code.
 
 Defaults (SPEC.md section 8):
   style:  ~/.claude/output-styles/<name>-persona.md
-  export: ~/.claude/chitchat-persona/<name>/persona.md
+  export: ~/.claude/claude-persona/<name>/persona.md
 
 Unless --no-activate, it then sets "outputStyle" in the settings file (default:
 the project's .claude/settings.local.json or .claude/settings.json if one sets
@@ -28,20 +27,15 @@ from pathlib import Path
 import check_persona
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
-PLUGIN_ROOT = SKILL_DIR.parent.parent
-CHIT_CHAT = PLUGIN_ROOT / "prompts" / "chit-chat.md"
 GUARDRAILS = SKILL_DIR / "references" / "guardrails.md"
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
-def build_body(persona_section, with_chit_chat):
+def build_body(persona_section):
     persona = persona_section.strip()
     if not persona.startswith("## Persona"):
         persona = "## Persona\n\n" + persona
-    parts = [persona, GUARDRAILS.read_text().strip()]
-    if with_chit_chat:
-        parts.insert(0, CHIT_CHAT.read_text().strip())
-    return "\n\n".join(parts) + "\n"
+    return f"{persona}\n\n{GUARDRAILS.read_text().strip()}\n"
 
 
 def activate(settings_path, style_name):
@@ -83,12 +77,12 @@ def main():
 
     if not NAME_RE.match(args.name):
         p.error("name must be lowercase kebab-case, e.g. 'white-knight'")
-    export_dir = args.export_dir or Path.home() / ".claude" / "chitchat-persona" / args.name
+    export_dir = args.export_dir or Path.home() / ".claude" / "claude-persona" / args.name
     section = sys.stdin.read()
-    export = build_body(section, with_chit_chat=True)
+    export = build_body(section)
     description = " ".join(args.description.split()).replace('"', "'")
     style = (f'---\nname: {args.name}-persona\ndescription: "{description}"\n'
-             f"keep-coding-instructions: true\n---\n\n{build_body(section, with_chit_chat=False)}")
+             f"keep-coding-instructions: true\n---\n\n{build_body(section)}")
 
     failed = False
     for label, text, is_export in (("output style", style, False), ("export", export, True)):

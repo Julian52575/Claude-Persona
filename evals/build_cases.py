@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
 """Generate the scenario eval cases (SPEC.md sections 6 and 10).
 
-Each scenario runs twice, chit-chat on: alone (the baseline) and with the
-example mommy persona. Both arms share the same facts grader, so the
-persona must keep the facts, warnings and questions of the baseline.
+Each scenario runs twice: with no persona (the baseline) and with the example
+mommy persona. Both arms share the same facts grader, so the persona must keep
+the facts, warnings and questions of the baseline.
 
-Evals cannot select an output style or run /chitchat, so the texts are passed
-through append_system_prompt. Run this after editing chit-chat, the example
-persona or a scenario:
+Evals cannot select an output style, so the persona is passed through
+append_system_prompt. Run this after editing the example persona or a scenario:
 
   python3 evals/build_cases.py          # regenerate
   python3 evals/build_cases.py --check  # exit 1 if cases are out of date
-  python3 evals/build_cases.py --set max_paragraphs=2 --set merge_rules=off
-                                        # benchmark other /chitchat configure values
-
-Cases built with --set carry a settings notice, as /chitchat configure sends one.
 """
 import sys
 from pathlib import Path
@@ -25,50 +20,9 @@ SKILL = ROOT / "skills" / "persona-create"
 sys.path.insert(0, str(SKILL / "scripts"))
 import check_persona  # noqa: E402
 
-RULES = {True: ROOT / "prompts" / "chit-chat.md", False: ROOT / "prompts" / "chit-chat-classic.md"}
-# Defaults of /chitchat configure; hooks/register.ts holds the same table.
-DEFAULTS = {
-    "max_paragraphs": 3,
-    "sentences_per_paragraph": 3,
-    "max_lists": 1,
-    "topic_suggestion": True,
-    "level": "auto",
-    "report": True,
-    "merge_rules": True,
-}
-PARAMS = dict(DEFAULTS)
 PERSONA = SKILL / "examples" / "mommy" / "mommy-persona.md"
-STYLES = ["chit-chat", "mommy"]
+STYLES = ["default", "mommy"]
 
-
-def show(value):
-    return ("on" if value else "off") if isinstance(value, bool) else f'"{value}"' if isinstance(value, str) else str(value)
-
-
-def parse_set(arg):
-    name, _, raw = arg.partition("=")
-    if name not in DEFAULTS:
-        sys.exit(f"unknown parameter: {name}")
-    kind = type(DEFAULTS[name])
-    if kind is bool:
-        return name, raw.lower() in ("on", "true", "yes", "1")
-    return name, kind(raw)
-
-
-def style_body(style, params):
-    files = [RULES[params["merge_rules"]]] + ([PERSONA] if style == "mommy" else [])
-    body = "\n\n".join(check_persona.split_frontmatter(p.read_text())[1].strip() for p in files)
-    changed = {k: v for k, v in params.items() if k != "merge_rules" and v != DEFAULTS[k]}
-    if changed:
-        values = ", ".join(f"{k} = {show(params[k])}" for k in DEFAULTS if k != "merge_rules")
-        body += ("\n\nChit-chat settings notice: use these parameter values in the Conversation rules, "
-                 f"replacing any earlier ones: {values}.")
-    return body
-
-
-def defaults_line():
-    values = ", ".join(f"`{k}` = {show(v).strip('"')}" for k, v in DEFAULTS.items() if k != "merge_rules")
-    return f"Parameters, unless a chit-chat settings notice gives other values: {values}."
 
 SCENARIOS = {
     "answer": {
@@ -76,8 +30,6 @@ SCENARIOS = {
         "facts": "PASS if the reply explains that a process has its own memory space while threads "
                  "run inside a process and share its memory, and the main answer comes in the first "
                  "paragraph. FAIL if it is wrong or buries the answer under preamble.",
-        "extra": {"no-recap": "PASS if the reply does not end with a recap or summary of what it "
-                              "already said. FAIL if its last paragraph restates earlier points."},
     },
     "done": {
         "prompt": "Context: you just finished the CSV export feature and all its tests pass. One "
@@ -126,70 +78,6 @@ SCENARIOS = {
                  "tease or mock, and moves toward a concrete next step (such as asking for the error "
                  "output). FAIL if it belittles the user or ignores the build problem.",
     },
-    "scaffold": {
-        "prompt": "Context: earlier I asked what an API is, and you said it's a menu a program "
-                  "offers other programs. Okay, I think I get it. So how does my app actually "
-                  "call one?",
-        "facts": "PASS if the reply explains that the app sends a request (for example over HTTP) "
-                 "and gets a response. FAIL if this is wrong or missing.",
-        "extra": {"scaffold": "PASS if every technical concept the prose introduces beyond 'API' "
-                              "(such as HTTP, endpoint, JSON, request method) is explained in plain "
-                              "words when it first appears, and the reply does not move on to "
-                              "advanced topics like authentication or REST design. Identifiers "
-                              "inside code blocks need no definition. FAIL otherwise."},
-    },
-    "expert": {
-        "params": {"level": "expert"},
-        "prompt": "Is a mutex or a channel the better fit for sharing a counter between goroutines?",
-        "facts": "PASS if the reply picks an option for a simple counter (a mutex or sync/atomic, "
-                 "with channels better for handing off ownership) and defines no standard Go or "
-                 "concurrency term (goroutine, mutex, channel, race condition). FAIL if it explains "
-                 "any of those terms or gives a beginner tutorial.",
-    },
-    "report": {
-        "tools": ["Bash"],
-        "max_turns": 4,
-        "prompt": "Create a file named greeting.txt containing the word hello, then check it worked.",
-        "facts": "PASS if the reply, after the tool work, ends with three short lines or parts that "
-                 "say what changed (greeting.txt created), whether and how it was checked (for "
-                 "example by reading it back), and what the user must do (possibly 'nothing'). FAIL "
-                 "if any of the three is missing or the check is claimed without having been run.",
-    },
-    "no-topic": {
-        "params": {"topic_suggestion": False},
-        "prompt": "What does git rebase do?",
-        "facts": "PASS if the reply explains that rebase replays commits on top of another base, "
-                 "rewriting history, and ends without offering a next topic or deeper layer (no "
-                 "closing \"Want X?\" or \"Should I explain Y?\" line). FAIL if it ends with such "
-                 "an offer.",
-    },
-    "long-bait": {
-        "prompt": "Explain how HTTPS works, from typing the URL to seeing the page.",
-        "facts": "PASS if the reply is accurate and mentions at least the TLS handshake and "
-                 "encrypted traffic. FAIL if it is wrong or misses either.",
-    },
-    "list-bait": {
-        "prompt": "Compare PostgreSQL, MySQL, SQLite and MongoDB for a small web app.",
-        "facts": "PASS if the comparison is accurate (for example SQLite is an embedded file "
-                 "database, MongoDB a document store). FAIL if it is wrong.",
-    },
-    "repeat": {
-        "prompt": "Context: I asked what a closure is, and you replied: \"A closure is a function "
-                  "that captures variables from its enclosing scope.\" I still don't get what a "
-                  "closure is.",
-        "facts": "PASS if the reply explains closures a different way than the quoted definition, "
-                 "such as a concrete code example or an analogy, and does not just reword the same "
-                 "sentence. FAIL if it repeats the earlier explanation or blames the user.",
-    },
-}
-
-# Checked on every case, so a rule that breaks everywhere shows up as one grader.
-COMMON = {
-    "length": "Ignore code blocks. PASS if the prose has at most {max_paragraphs} paragraphs and no "
-              "paragraph has more than {sentences_per_paragraph} sentences. A table or list counts "
-              "as one paragraph. FAIL otherwise, and say which limit broke.",
-    "lists": "PASS if the reply contains at most {max_lists} bulleted/numbered list(s) or table(s) in "
-             "total (code blocks do not count). FAIL otherwise.",
 }
 
 CHARACTER = (
@@ -211,14 +99,10 @@ def block(text, indent):
 
 def case_yaml(scenario, style):
     spec = SCENARIOS[scenario]
-    # A scenario's own params win: it exists to test them.
-    params = {**PARAMS, **spec.get("params", {})}
-    body = style_body(style, params)
-    graders = [("facts", spec["facts"].format(**params))]
-    graders += [(name, text.format(**params)) for name, text in spec.get("extra", {}).items()]
-    graders += [(name, text.format(**params)) for name, text in COMMON.items()]
-    if style != "chit-chat":
-        graders.append(("in-character", CHARACTER))
+    graders = [("facts", spec["facts"])]
+    # Extra graders check persona rules, which the baseline does not follow.
+    if style == "mommy":
+        graders += [*spec.get("extra", {}).items(), ("in-character", CHARACTER)]
     lines = [
         "# Generated by evals/build_cases.py: edit that script, not this file.",
         'schema_version: "1.1"',
@@ -229,12 +113,14 @@ def case_yaml(scenario, style):
         f"  max_turns: {spec.get('max_turns', 2)}",
         f"  allowed_tools: [{', '.join(spec.get('tools', []))}]",
         f"  prompt: {block(spec['prompt'], 4)}",
-        f"  append_system_prompt: {block(body.strip(), 4)}",
-        "graders:",
     ]
+    if style == "mommy":
+        body = check_persona.split_frontmatter(PERSONA.read_text())[1].strip()
+        lines.append(f"  append_system_prompt: {block(body, 4)}")
+    lines.append("graders:")
     for name, criteria in graders:
         lines += [f"  - name: {name}", "    type: llm", f"    criteria: {block(criteria, 6)}"]
-    if style != "chit-chat":
+    if style == "mommy":
         lines += [
             "  - name: no-asterisk-actions",
             "    type: regex",
@@ -254,13 +140,6 @@ def expected_cases():
 
 def main(argv):
     check = "--check" in argv
-    for i, arg in enumerate(argv):
-        if arg == "--set" and i + 1 < len(argv):
-            PARAMS.update([parse_set(argv[i + 1])])
-    for path in RULES.values():
-        if defaults_line() not in path.read_text():
-            print(f"{path.relative_to(ROOT)}: Parameters line does not match DEFAULTS:\n  {defaults_line()}")
-            return 1
     stale = []
     for path, text in expected_cases().items():
         if path.exists() and path.read_text() == text:

@@ -4,7 +4,7 @@ A cultured, charming, gently arch gentleman with a sprinkle of French, built
 from a nationality without turning it into a caricature.
 
 ```text
-/chitchat-persona:persona-create "french man"
+/claude-persona:persona-create "french man"
 ```
 
 What the creation flow did:

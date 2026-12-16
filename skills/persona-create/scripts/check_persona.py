@@ -52,9 +52,7 @@ def check(text, export):
         results.append(("no force-for-plugin", "force-for-plugin" not in fm))
         results.append(("name set", re.search(r"^name:\s*\S", fm, re.M) is not None))
 
-    # Chit-chat is toggled live by /chitchat, so only the export carries it.
-    headings = ("Conversation", "Persona", "Guardrails") if export else ("Persona", "Guardrails")
-    for heading in headings:
+    for heading in ("Persona", "Guardrails"):
         results.append((f"'## {heading}' section present", section(body, heading) is not None))
 
     results.append(("fixed guardrails present verbatim",

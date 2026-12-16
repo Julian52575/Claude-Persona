@@ -9,7 +9,9 @@ rules, templates or process is listed here, with what it contributes.
 |---|---|
 | [zircote/human-voice](https://github.com/zircote/human-voice) | Prior art for voice/style capture; informed the decision to keep persona creation short. |
 
-## Chit-chat layer (conversation rules)
+## Conversation research
+
+Shaped the retired chit-chat layer; still informs the persona's guardrails.
 
 | Source | Used for |
 |---|---|
