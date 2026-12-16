@@ -86,6 +86,18 @@ class AssembleTest(unittest.TestCase):
             self.assertIn("not activated", result.stdout)
             self.assertEqual(settings.read_text(), "{not json")
 
+    def test_deciding_settings_prefers_a_project_file_that_sets_it(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import assemble
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / ".claude"
+            project.mkdir()
+            self.assertEqual(assemble.deciding_settings(tmp), Path.home() / ".claude" / "settings.json")
+            (project / "settings.json").write_text('{"model": "opus"}')
+            self.assertEqual(assemble.deciding_settings(tmp), Path.home() / ".claude" / "settings.json")
+            (project / "settings.local.json").write_text('{"outputStyle": "mommy-persona"}')
+            self.assertEqual(assemble.deciding_settings(tmp), project / "settings.local.json")
+
     def test_rejects_bad_name(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = run(SCRIPTS / "assemble.py", "Bad Name", "x", "--style-dir", tmp,

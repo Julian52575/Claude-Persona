@@ -244,4 +244,4 @@ Then tell the user, briefly:
 - The persona and chit-chat are independent: `/chitchat off` gives full,
   exhaustive replies in the persona's voice; `/chitchat on` short ones.
 - Output styles do not apply to subagents.
-- To change it later: `/chitchat-persona:persona-create edit <name>`.
+- To change it later: `/persona create edit <name>`.

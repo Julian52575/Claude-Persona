@@ -188,6 +188,25 @@ test('/persona apply sets outputStyle in user settings', async ($, on) => {
   expect(JSON.stringify(await persona($, 'apply ghost'))).toContain('No persona named ghost-persona')
 })
 
+test('/persona apply writes the project file that sets outputStyle', async ($, on) => {
+  engine(on, [], {
+    '.claude/settings.local.json': '{"outputStyle":"mommy-persona"}',
+    '/home/u/.claude/settings.json': '{}',
+  })
+  styles(on, 'mommy-persona')
+  const writes: Record<string, string> = {}
+  on('fs.write', (_, e) => {
+    writes[e.path] = e.text
+    return { value: undefined }
+  })
+  await start($)
+  await persona($, 'apply maid')
+  const written = Object.keys(writes)
+  expect(written.length).toBe(1)
+  expect(written[0]?.endsWith('.claude/settings.local.json')).toBe(true)
+  expect(JSON.parse(writes[written[0] ?? ''] ?? '{}')).toEqual({ outputStyle: 'maid-persona' })
+})
+
 test('/persona remove deletes the file and resets an active persona', async ($, on) => {
   engine(on, [], { '/home/u/.claude/settings.json': '{"outputStyle":"mommy-persona"}' })
   styles(on, 'mommy-persona')

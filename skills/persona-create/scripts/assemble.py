@@ -14,8 +14,9 @@ Defaults (SPEC.md section 8):
   style:  ~/.claude/output-styles/<name>-persona.md
   export: ~/.claude/chitchat-persona/<name>/persona.md
 
-Unless --no-activate, it then sets "outputStyle" in the settings file (default
-~/.claude/settings.json). New sessions load the style directly; the running one
+Unless --no-activate, it then sets "outputStyle" in the settings file (default:
+the project's .claude/settings.local.json or .claude/settings.json if one sets
+it, since those win, else ~/.claude/settings.json). New sessions load the style directly; the running one
 does not know styles created after it started, so the plugin's hook injects it.
 """
 import argparse
@@ -57,6 +58,18 @@ def activate(settings_path, style_name):
     return None
 
 
+def deciding_settings(cwd=None):
+    """The settings file whose outputStyle wins: a project file that sets it, else the user's."""
+    project = Path(cwd or Path.cwd()) / ".claude"
+    for path in (project / "settings.local.json", project / "settings.json"):
+        try:
+            if "outputStyle" in json.loads(path.read_text()):
+                return path
+        except (OSError, json.JSONDecodeError, TypeError):
+            continue
+    return Path.home() / ".claude" / "settings.json"
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("name")
@@ -64,7 +77,7 @@ def main():
     p.add_argument("--style-dir", type=Path, default=Path.home() / ".claude" / "output-styles")
     p.add_argument("--export-dir", type=Path)
     group = p.add_mutually_exclusive_group()
-    group.add_argument("--settings", type=Path, default=Path.home() / ".claude" / "settings.json")
+    group.add_argument("--settings", type=Path)
     group.add_argument("--no-activate", action="store_true")
     args = p.parse_args()
 
@@ -95,6 +108,7 @@ def main():
         print(f"wrote {path}")
 
     if not args.no_activate:
+        args.settings = args.settings or deciding_settings()
         error = activate(args.settings, f"{args.name}-persona")
         # The files are written either way; the user can still pick the style by hand.
         print(f"not activated: {error}" if error else f"activated {args.name}-persona in {args.settings}")

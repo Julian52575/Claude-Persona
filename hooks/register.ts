@@ -78,9 +78,11 @@ async function bridgeSection($: EngineInterface, engineStyle: string | null): Pr
 }
 
 async function personaReport($: EngineInterface): Promise<string> {
-  const style = activeStyle !== undefined
-    ? activeStyle
-    : ((await $.settings.read({ key: 'outputStyle' }).catch(() => undefined)) as string | undefined) ?? null
+  // A persona selected in settings applies from the next reply, through the bridge.
+  const wanted = (await $.settings.read({ key: 'outputStyle' }).catch(() => undefined)) as string | undefined
+  const style = typeof wanted === 'string' && wanted.endsWith('-persona')
+    ? wanted
+    : activeStyle !== undefined ? activeStyle : wanted ?? null
   const home = await $.env.get('HOME')
   const user = home === undefined ? [] : await personasIn($, `${home}/.claude/output-styles`)
   const project = await personasIn($, '.claude/output-styles')
@@ -121,27 +123,44 @@ function styleName(arg: string): string {
   return name.endsWith('-persona') ? name : `${name}-persona`
 }
 
-async function userSettingsPath($: EngineInterface): Promise<string | undefined> {
+async function settingsFiles($: EngineInterface): Promise<string[]> {
   const home = await $.env.get('HOME')
-  return home === undefined ? undefined : `${home}/.claude/settings.json`
+  return ['.claude/settings.local.json', '.claude/settings.json', ...(home === undefined ? [] : [`${home}/.claude/settings.json`])]
 }
 
-// Same file and key as the skill's assemble.py, so both stay in step.
-async function setOutputStyle($: EngineInterface, style: string | undefined): Promise<string | undefined> {
-  const path = await userSettingsPath($)
-  if (path === undefined) return 'HOME is not set'
-  let settings: Record<string, unknown> = {}
+async function readSettings($: EngineInterface, path: string): Promise<Record<string, unknown> | string> {
+  const text = await $.fs.read(path).catch(() => undefined)
+  if (typeof text !== 'string' || text.trim() === '') return {}
   try {
-    const text = await $.fs.read(path).catch(() => undefined)
-    if (typeof text === 'string' && text.trim() !== '') settings = JSON.parse(text)
-  } catch (err) {
-    return `could not read ${path}: ${String(err)}`
+    const parsed: unknown = JSON.parse(text)
+    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) return parsed as Record<string, unknown>
+  } catch {}
+  return `${path} does not hold a JSON object`
+}
+
+// Project files outrank the user's, so write to the first one that sets
+// outputStyle; the user's file when none does. assemble.py does the same.
+async function setOutputStyle($: EngineInterface, style: string): Promise<string | undefined> {
+  const files = await settingsFiles($)
+  if (files.length < 3) return 'HOME is not set'
+  for (const path of files) {
+    const settings = await readSettings($, path)
+    if (typeof settings === 'string') continue
+    if (!('outputStyle' in settings) && path !== files[files.length - 1]) continue
+    settings.outputStyle = style
+    await $.fs.write(path, `${JSON.stringify(settings, null, 2)}\n`)
+    return undefined
   }
-  if (typeof settings !== 'object' || settings === null || Array.isArray(settings)) return `${path} does not hold a JSON object`
-  if (style === undefined) delete settings.outputStyle
-  else settings.outputStyle = style
-  await $.fs.write(path, `${JSON.stringify(settings, null, 2)}\n`)
-  return undefined
+  return 'no settings file could be read'
+}
+
+async function clearOutputStyle($: EngineInterface, style: string): Promise<void> {
+  for (const path of await settingsFiles($)) {
+    const settings = await readSettings($, path)
+    if (typeof settings === 'string' || settings.outputStyle !== style) continue
+    delete settings.outputStyle
+    await $.fs.write(path, `${JSON.stringify(settings, null, 2)}\n`)
+  }
 }
 
 async function stylePaths($: EngineInterface, style: string): Promise<string[]> {
@@ -174,10 +193,8 @@ async function removePersona($: EngineInterface, arg: string): Promise<string> {
   const lines = [`Removed ${paths.join(' and ')}.`]
   const wanted = await $.settings.read({ key: 'outputStyle' }).catch(() => undefined)
   if (wanted === style || activeStyle === style) {
-    const error = await setOutputStyle($, undefined)
-    lines.push(error === undefined
-      ? 'It was the active persona: the default output style applies from the next session.'
-      : `It was the active persona, but outputStyle could not be reset: ${error}`)
+    await clearOutputStyle($, style)
+    lines.push('It was the active persona: the default output style applies from the next session.')
   }
   return lines.join('\n')
 }
@@ -191,7 +208,14 @@ async function runPersona($: EngineInterface, args: string): Promise<CommandRunR
   if (action === 'remove' || action === 'delete') return { text: await removePersona($, arg) }
   if (action === 'create') {
     if (arg === '') return { text: `Usage: ${PERSONA_USAGE.create}` }
-    return $.command.run({ command: 'chitchat-persona:persona-create', args: arg })
+    // $.command.run is refused inside a hook the session waits on, so it starts
+    // from a timer once this answer is back.
+    $.clock.after(0, () => {
+      $.command.run({ command: 'chitchat-persona:persona-create', args: arg }).catch(err => {
+        $.ui.toast(`chitchat-persona: could not start persona-create: ${String(err)}`)
+      })
+    })
+    return { text: `Creating a persona from: ${arg}` }
   }
   return { text: `Unknown command: ${first}\n${PERSONA_HELP}` }
 }
