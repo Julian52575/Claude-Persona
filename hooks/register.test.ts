@@ -104,10 +104,10 @@ test('an unknown argument shows usage', async ($, on) => {
   expect(JSON.stringify(await chitchat($, 'loud'))).toContain('Usage: /chitchat')
 })
 
-function persona($: Engine) {
+function persona($: Engine, args = '') {
   return $.command.run({
     command: 'persona',
-    args: '',
+    args,
     origin: { kind: 'composer' },
     presentation: { isFullscreen: false, columns: 80 },
   })
@@ -152,6 +152,60 @@ test('/persona reports a non-persona style as no persona', async ($, on) => {
   await start($)
   await $.prompt.compose({ ...COMPOSE, outputStyle: { name: 'Explanatory', isKeepingCodingInstructions: true } })
   expect(JSON.stringify(await persona($))).toContain('is not a persona')
+})
+
+test('/persona help shows usage with the personas', async ($, on) => {
+  engine(on, [])
+  styles(on, 'maid-persona')
+  await start($)
+  const text = JSON.stringify(await persona($, 'help'))
+  expect(text).toContain('/persona apply <name>')
+  expect(text).toContain('* maid-persona')
+})
+
+test('/persona subcommands without a name print their usage', async ($, on) => {
+  engine(on, [])
+  styles(on, undefined)
+  await start($)
+  for (const action of ['create', 'apply', 'remove']) {
+    expect(JSON.stringify(await persona($, action))).toContain(`Usage: /persona ${action}`)
+  }
+  expect(JSON.stringify(await persona($, 'dance'))).toContain('Unknown command: dance')
+  expect(JSON.stringify(await persona($, 'apply'))).toContain('- maid-persona')
+})
+
+test('/persona apply sets outputStyle in user settings', async ($, on) => {
+  engine(on, [], { '/home/u/.claude/settings.json': '{"theme":"dark"}' })
+  styles(on, undefined)
+  const writes: Record<string, string> = {}
+  on('fs.write', (_, e) => {
+    writes[e.path] = e.text
+    return { value: undefined }
+  })
+  await start($)
+  expect(JSON.stringify(await persona($, 'apply maid'))).toContain('maid-persona is now active')
+  expect(JSON.parse(writes['/home/u/.claude/settings.json'] ?? '{}')).toEqual({ theme: 'dark', outputStyle: 'maid-persona' })
+  expect(JSON.stringify(await persona($, 'apply ghost'))).toContain('No persona named ghost-persona')
+})
+
+test('/persona remove deletes the file and resets an active persona', async ($, on) => {
+  engine(on, [], { '/home/u/.claude/settings.json': '{"outputStyle":"mommy-persona"}' })
+  styles(on, 'mommy-persona')
+  const removed: string[] = []
+  const writes: Record<string, string> = {}
+  on('fs.remove', (_, e) => {
+    removed.push(e.path)
+    return { value: undefined }
+  })
+  on('fs.write', (_, e) => {
+    writes[e.path] = e.text
+    return { value: undefined }
+  })
+  await start($)
+  const text = JSON.stringify(await persona($, 'delete mommy'))
+  expect(removed).toEqual(['/home/u/.claude/output-styles/mommy-persona.md'])
+  expect(text).toContain('It was the active persona')
+  expect(JSON.parse(writes['/home/u/.claude/settings.json'] ?? '{}')).toEqual({})
 })
 
 const STYLE = 'chitchat-persona:output-style'

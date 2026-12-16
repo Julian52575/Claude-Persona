@@ -19,9 +19,13 @@ persona in about two minutes.
 | Command | What it does |
 |---|---|
 | `/chitchat [on\|off\|status]` | Switches chit-chat on or off for this conversation, or shows the current mode |
-| `/persona` | Shows the active persona and lists every defined one |
-| `/chitchat-persona:persona-create <term>` | Creates a persona from a term or description |
-| `/chitchat-persona:persona-create edit <name>` | Edits an existing persona |
+| `/persona [help]` | Shows usage, the active persona and every defined one |
+| `/persona create <term>` | Creates a persona from a term or description |
+| `/persona create edit <name>` | Edits an existing persona |
+| `/persona apply <name>` | Makes a persona active, here and in new sessions |
+| `/persona remove <name>` | Deletes a persona (`delete` works too) |
+
+A subcommand typed without its argument prints its usage.
 
 ### Details
 
@@ -38,13 +42,17 @@ persona in about two minutes.
 
   Chit-chat works best with Haiku (`/model haiku`): it follows the length
   limits closely, and its speed suits a quick back-and-forth.
-- **Create a persona:** `/chitchat-persona:persona-create mommy`, or just ask
+- **Create a persona:** `/persona create mommy`, or just ask
   Claude for a persona. When it is done, the persona is active right away, in
   this conversation and in new ones: it becomes your `outputStyle` setting, and
   the plugin applies it to the running session, which cannot load new styles
   by itself.
-- **Edit a persona:** `/chitchat-persona:persona-create edit <name>`.
-- **List personas:** `/persona` shows the active persona and every defined
+- **Edit a persona:** `/persona create edit <name>`.
+- **Switch personas:** `/persona apply <name>` sets `outputStyle` in
+  `~/.claude/settings.json` and applies it to the running session.
+- **Delete a persona:** `/persona remove <name>` deletes its style file. If it
+  was active, `outputStyle` is reset; the running session keeps it until restart.
+- **List personas:** `/persona` shows usage, the active persona and every defined
   one, user-level and project-level, with the active one marked `*`.
 
 Lookups need Python 3 and network access to Wiktionary and Urban Dictionary.

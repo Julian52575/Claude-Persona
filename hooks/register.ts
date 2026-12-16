@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, PromptComposeSection, Register } from 'claude-code'
+import type { CommandRunResult, EngineInterface, PromptComposeSection, Register } from 'claude-code'
 
 // Chit-chat is a per-conversation mode, toggled with /chitchat.
 //
@@ -95,9 +95,105 @@ async function personaReport($: EngineInterface): Promise<string> {
   return [
     `Active persona: ${active}`,
     lines.length === 0
-      ? 'No personas defined. Create one with /chitchat-persona:persona-create <term>.'
+      ? 'No personas defined. Create one with /persona create <term>.'
       : lines.join('\n'),
   ].join('\n')
+}
+
+const PERSONA_HINT = 'help|create|apply|remove'
+const PERSONA_USAGE = {
+  create: '/persona create <term or description> | /persona create edit <name>',
+  apply: '/persona apply <name>',
+  remove: '/persona remove <name>',
+} as const
+const PERSONA_HELP = [
+  'Usage:',
+  '  /persona help                show this help, the active persona and every defined one',
+  '  /persona create <term>       create a persona from a term or description',
+  '  /persona create edit <name>  edit an existing persona',
+  '  /persona apply <name>        make a persona active, here and in new sessions',
+  '  /persona remove <name>       delete a persona',
+].join('\n')
+
+// "mommy" and "mommy-persona" both name mommy-persona.
+function styleName(arg: string): string {
+  const name = arg.trim().replace(/\.md$/, '')
+  return name.endsWith('-persona') ? name : `${name}-persona`
+}
+
+async function userSettingsPath($: EngineInterface): Promise<string | undefined> {
+  const home = await $.env.get('HOME')
+  return home === undefined ? undefined : `${home}/.claude/settings.json`
+}
+
+// Same file and key as the skill's assemble.py, so both stay in step.
+async function setOutputStyle($: EngineInterface, style: string | undefined): Promise<string | undefined> {
+  const path = await userSettingsPath($)
+  if (path === undefined) return 'HOME is not set'
+  let settings: Record<string, unknown> = {}
+  try {
+    const text = await $.fs.read(path).catch(() => undefined)
+    if (typeof text === 'string' && text.trim() !== '') settings = JSON.parse(text)
+  } catch (err) {
+    return `could not read ${path}: ${String(err)}`
+  }
+  if (typeof settings !== 'object' || settings === null || Array.isArray(settings)) return `${path} does not hold a JSON object`
+  if (style === undefined) delete settings.outputStyle
+  else settings.outputStyle = style
+  await $.fs.write(path, `${JSON.stringify(settings, null, 2)}\n`)
+  return undefined
+}
+
+async function stylePaths($: EngineInterface, style: string): Promise<string[]> {
+  const home = await $.env.get('HOME')
+  const dirs = ['.claude/output-styles', ...(home === undefined ? [] : [`${home}/.claude/output-styles`])]
+  const found: string[] = []
+  for (const dir of dirs) {
+    if ((await personasIn($, dir)).includes(style)) found.push(`${dir}/${style}.md`)
+  }
+  return found
+}
+
+async function applyPersona($: EngineInterface, arg: string): Promise<string> {
+  if (arg === '') return `Usage: ${PERSONA_USAGE.apply}\n${await personaReport($)}`
+  const style = styleName(arg)
+  if ((await stylePaths($, style)).length === 0) return `No persona named ${style}.\n${await personaReport($)}`
+  const error = await setOutputStyle($, style)
+  if (error !== undefined) return `Could not apply ${style}: ${error}`
+  bridged.delete(style)
+  return `${style} is now active, here and in new sessions.`
+}
+
+async function removePersona($: EngineInterface, arg: string): Promise<string> {
+  if (arg === '') return `Usage: ${PERSONA_USAGE.remove}`
+  const style = styleName(arg)
+  const paths = await stylePaths($, style)
+  if (paths.length === 0) return `No persona named ${style}.\n${await personaReport($)}`
+  for (const path of paths) await $.fs.remove(path)
+  bridged.delete(style)
+  const lines = [`Removed ${paths.join(' and ')}.`]
+  const wanted = await $.settings.read({ key: 'outputStyle' }).catch(() => undefined)
+  if (wanted === style || activeStyle === style) {
+    const error = await setOutputStyle($, undefined)
+    lines.push(error === undefined
+      ? 'It was the active persona: the default output style applies from the next session.'
+      : `It was the active persona, but outputStyle could not be reset: ${error}`)
+  }
+  return lines.join('\n')
+}
+
+async function runPersona($: EngineInterface, args: string): Promise<CommandRunResult> {
+  const [first = '', ...rest] = args.trim().split(/\s+/)
+  const action = first.toLowerCase()
+  const arg = rest.join(' ')
+  if (action === '' || action === 'help') return { text: `${await personaReport($)}\n\n${PERSONA_HELP}` }
+  if (action === 'apply') return { text: await applyPersona($, arg) }
+  if (action === 'remove' || action === 'delete') return { text: await removePersona($, arg) }
+  if (action === 'create') {
+    if (arg === '') return { text: `Usage: ${PERSONA_USAGE.create}` }
+    return $.command.run({ command: 'chitchat-persona:persona-create', args: arg })
+  }
+  return { text: `Unknown command: ${first}\n${PERSONA_HELP}` }
 }
 
 async function notify($: EngineInterface, on: boolean): Promise<void> {
@@ -136,14 +232,15 @@ export const register: Register = on => {
     })
     await $.command.register({
       name: 'persona',
-      description: 'Show the active persona and list the defined ones (chitchat-persona)',
+      description: 'Personas: create, apply or remove one, or list them (chitchat-persona)',
+      argumentHint: PERSONA_HINT,
       immediate: true,
     })
     if ((await read($, isOn)) && section !== '') $.ui.toast(TOAST.on, { place: 'bar' })
     return result
   })
 
-  on('command.run', { command: 'persona' }, async $ => ({ text: await personaReport($) }))
+  on('command.run', { command: 'persona' }, ($, e) => runPersona($, e.args))
 
   on('command.run', { command: 'chitchat' }, async ($, e) => {
     const action = e.args.trim().toLowerCase()
