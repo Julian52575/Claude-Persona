@@ -200,6 +200,9 @@ test('/persona apply writes the project file that sets outputStyle', async ($, o
     return { value: undefined }
   })
   await start($)
+  const report = JSON.stringify(await persona($))
+  expect(report).toContain('Project, local setting')
+  expect(report).toContain('mommy-persona (wins)')
   await persona($, 'apply maid')
   const written = Object.keys(writes)
   expect(written.length).toBe(1)

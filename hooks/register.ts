@@ -96,6 +96,7 @@ async function personaReport($: EngineInterface): Promise<string> {
 
   return [
     `Active persona: ${active}`,
+    ...(await settingLines($)),
     lines.length === 0
       ? 'No personas defined. Create one with /persona create <term>.'
       : lines.join('\n'),
@@ -218,6 +219,20 @@ async function runPersona($: EngineInterface, args: string): Promise<CommandRunR
     return { text: `Creating a persona from: ${arg}` }
   }
   return { text: `Unknown command: ${first}\n${PERSONA_HELP}` }
+}
+
+// Where outputStyle is set, highest precedence first; the first one wins.
+async function settingLines($: EngineInterface): Promise<string[]> {
+  const files = await settingsFiles($)
+  const labels = ['Project, local', 'Project', 'User']
+  const lines: string[] = []
+  for (const [i, path] of files.entries()) {
+    const settings = await readSettings($, path)
+    const value = typeof settings === 'string' ? undefined : settings.outputStyle
+    if (typeof value !== 'string') continue
+    lines.push(`  ${labels[i]} setting (${path}): ${value}${lines.length === 0 ? ' (wins)' : ''}`)
+  }
+  return lines.length === 0 ? ['  No outputStyle setting: default output style.'] : lines
 }
 
 async function notify($: EngineInterface, on: boolean): Promise<void> {
