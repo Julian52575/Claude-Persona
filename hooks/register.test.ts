@@ -117,6 +117,75 @@ test('/chitchat help shows usage with the current mode', async ($, on) => {
   expect(JSON.stringify(await chitchat($, 'status'))).not.toContain('Usage:')
 })
 
+test('/chitchat configure prints every parameter with its type and value', async ($, on) => {
+  engine(on, [])
+  await start($)
+  const text = JSON.stringify(await chitchat($, 'configure'))
+  expect(text).toContain('max_paragraphs: integer = 3')
+  expect(text).toContain('topic_suggestion: boolean = on')
+  expect(text).toContain('level: string = \\"auto\\"')
+})
+
+test('/chitchat configure sets several parameters and sends one settings notice', async ($, on) => {
+  const notices: string[] = []
+  engine(on, notices)
+  await start($)
+  const before = await systemPrompt($)
+  const text = JSON.stringify(await chitchat($, 'configure max_paragraphs:2 topic_suggestion:off level:expert'))
+  expect(text).toContain('max_paragraphs: integer = 2  (default 3)')
+  expect(text).toContain('topic_suggestion: boolean = off')
+  expect(await systemPrompt($)).toBe(before)
+  expect(notices.length).toBe(1)
+  expect(notices[0]).toContain('max_paragraphs = 2')
+  expect(notices[0]).toContain('level = \\"expert\\"')
+})
+
+test('/chitchat configure rejects the whole set on one bad value', async ($, on) => {
+  const notices: string[] = []
+  engine(on, notices)
+  await start($)
+  const text = JSON.stringify(await chitchat($, 'configure max_paragraphs:2 level:loud nope:1'))
+  expect(text).toContain('level takes one of')
+  expect(text).toContain('Unknown parameter: nope')
+  expect(text).toContain('Nothing changed')
+  expect(notices.length).toBe(0)
+  expect(JSON.stringify(await chitchat($, 'configure'))).toContain('max_paragraphs: integer = 3')
+})
+
+test('/chitchat configure reset restores named parameters, or all', async ($, on) => {
+  engine(on, [])
+  await start($)
+  await chitchat($, 'configure max_paragraphs:5 max_lists:0')
+  let text = JSON.stringify(await chitchat($, 'configure reset max_paragraphs'))
+  expect(text).toContain('max_paragraphs: integer = 3')
+  expect(text).toContain('max_lists: integer = 0')
+  text = JSON.stringify(await chitchat($, 'configure reset'))
+  expect(text).toContain('max_lists: integer = 1')
+  expect(JSON.stringify(await chitchat($, 'configure reset bogus'))).toContain('Unknown parameter: bogus')
+})
+
+test('merge_rules switches the rule file', async ($, on) => {
+  engine(on, [], {
+    'chit-chat.md': '## Conversation\n\n- **Scope.**\n',
+    'chit-chat-classic.md': '## Conversation\n\n- **Quantity.**\n',
+  })
+  await start($)
+  expect(await systemPrompt($)).toContain('Scope')
+  const text = JSON.stringify(await chitchat($, 'configure merge_rules:off'))
+  expect(text).toContain('uncached')
+  expect(await systemPrompt($)).toContain('Quantity')
+})
+
+test('a compaction restates changed parameters', async ($, on) => {
+  const notices: string[] = []
+  engine(on, notices)
+  await start($)
+  await chitchat($, 'configure report:off')
+  await $.session.compact({ trigger: 'auto', messages: SUMMARY })
+  expect(notices.length).toBe(3)
+  expect(notices[2]).toContain('report = off')
+})
+
 function persona($: Engine, args = '') {
   return $.command.run({
     command: 'persona',

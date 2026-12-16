@@ -21,6 +21,9 @@ persona in about two minutes.
 | `/chitchat [help]` | Shows usage and the current mode |
 | `/chitchat on\|off` | Switches chit-chat on or off for this conversation |
 | `/chitchat status` | Shows the current mode |
+| `/chitchat configure` | Shows the chit-chat parameters and their values |
+| `/chitchat configure <name>:<value> ...` | Sets one or more parameters, e.g. `max_paragraphs:2 topic_suggestion:off` |
+| `/chitchat configure reset [<name> ...]` | Resets the named parameters, or all, to their defaults |
 | `/persona [help]` | Shows usage, the active persona and every defined one |
 | `/persona create <term>` | Creates a persona from a term or description |
 | `/persona create edit <name>` | Edits an existing persona |
